@@ -1,0 +1,61 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+# Disable Spring Boot's single-datasource auto-configuration
+# We configure Oracle (primary) and SQL Server (reporting) manually
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration
+
+  # ── Oracle (Primary — HR data) ─────────────────────────────────────────────
+  datasource:
+    oracle:
+      jdbc-url: ${ORACLE_URL:jdbc:oracle:thin:@localhost:1521/XEPDB1}
+      username: ${ORACLE_USERNAME:staffsync}
+      password: ${ORACLE_PASSWORD:staffsync123}
+      driver-class-name: oracle.jdbc.OracleDriver
+      hikari:
+        pool-name: OraclePool
+        maximum-pool-size: ${ORACLE_POOL_MAX:10}
+        minimum-idle: 2
+        connection-timeout: 30000
+        idle-timeout: 600000
+
+    # ── SQL Server (Reporting — analytics & audit logs) ───────────────────────
+    sqlserver:
+      jdbc-url: ${SQLSERVER_URL:jdbc:sqlserver://localhost:1433;databaseName=staffsync_reports;encrypt=false;trustServerCertificate=true}
+      username: ${SQLSERVER_USERNAME:sa}
+      password: ${SQLSERVER_PASSWORD:StaffSync@2024!}
+      driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+      hikari:
+        pool-name: SqlServerPool
+        maximum-pool-size: ${SQLSERVER_POOL_MAX:5}
+        minimum-idle: 1
+        connection-timeout: 30000
+
+  # JPA shared properties (picked up by both datasource configs)
+  jpa:
+    show-sql: ${JPA_SHOW_SQL:false}
+    properties:
+      hibernate:
+        format_sql: false
+
+jwt:
+  secret: ${JWT_SECRET:7A25432A46294A404E635266556A586E3272357538782F413F4428472B4B6250}
+  expiration: ${JWT_EXPIRATION:86400000}
+
+aws:
+  region: ${AWS_REGION:us-east-1}
+  access-key: ${AWS_ACCESS_KEY}
+  secret-key: ${AWS_SECRET_KEY}
+  ses:
+    from-email: ${SES_FROM_EMAIL:noreply@staffsync.com}
+    from-name: ${SES_FROM_NAME:StaffSync}
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3001}
+  frontend-url: ${FRONTEND_URL:http://localhost:3001}

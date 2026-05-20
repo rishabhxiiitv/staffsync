@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: staffsync-config
+  namespace: staffsync
+data:
+  # Oracle RDS endpoint (non-sensitive)
+  ORACLE_URL: "jdbc:oracle:thin:@staffsync-oracle.cluster.region.rds.amazonaws.com:1521/ORCL"
+  ORACLE_USERNAME: "staffsync"
+  ORACLE_POOL_MAX: "15"
+
+  # SQL Server RDS endpoint (non-sensitive)
+  SQLSERVER_URL: "jdbc:sqlserver://staffsync-sqlserver.cluster.region.rds.amazonaws.com:1433;databaseName=staffsync_reports;encrypt=true;trustServerCertificate=false"
+  SQLSERVER_USERNAME: "staffsync_sa"
+  SQLSERVER_POOL_MAX: "8"
+
+  # App config
+  AWS_REGION:            "us-east-1"
+  SES_FROM_EMAIL:        "noreply@staffsync.yourdomain.com"
+  SES_FROM_NAME:         "StaffSync"
+  CORS_ALLOWED_ORIGINS:  "https://staffsync.yourdomain.com"
+  FRONTEND_URL:          "https://staffsync.yourdomain.com"
+  JPA_SHOW_SQL:          "false"
+  SERVER_PORT:           "8081"

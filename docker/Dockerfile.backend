@@ -1,0 +1,31 @@
+# ── Stage 1: Build ────────────────────────────────────────────────────────────
+FROM maven:3.9.6-eclipse-temurin-17-alpine AS build
+
+WORKDIR /app
+
+# Cache dependencies separately from source code
+COPY backend/pom.xml .
+RUN mvn dependency:go-offline -q
+
+COPY backend/src ./src
+RUN mvn package -DskipTests -q
+
+# ── Stage 2: Runtime ──────────────────────────────────────────────────────────
+FROM eclipse-temurin:17-jre-alpine
+
+# Non-root user
+RUN addgroup -S staffsync && adduser -S staffsync -G staffsync
+
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+RUN chown staffsync:staffsync app.jar
+
+USER staffsync
+EXPOSE 8081
+
+# Tune JVM for containers
+ENTRYPOINT ["java", \
+  "-XX:+UseContainerSupport", \
+  "-XX:MaxRAMPercentage=75.0", \
+  "-Djava.security.egd=file:/dev/./urandom", \
+  "-jar", "app.jar"]

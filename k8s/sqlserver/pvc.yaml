@@ -1,0 +1,14 @@
+# SQL Server PVC — for dev/staging only.
+# In production, use AWS RDS for SQL Server SE — remove this file.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sqlserver-pvc
+  namespace: staffsync
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: gp3
+  resources:
+    requests:
+      storage: 10Gi

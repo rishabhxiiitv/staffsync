@@ -1,0 +1,14 @@
+# Oracle XE PVC — for dev/staging only.
+# In production, use AWS RDS for Oracle SE2 — remove this file and update configmap.yaml.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: oracle-pvc
+  namespace: staffsync
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: gp3
+  resources:
+    requests:
+      storage: 20Gi
